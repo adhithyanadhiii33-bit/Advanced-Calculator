@@ -15,3 +15,11 @@ add_executable(calc_app src/main.cpp)
 target_compile_options(calc_app PRIVATE -Wall -Wextra -Wpedantic)
 
 target_link_libraries(calc_app PRIVATE calc_lib)
+
+enable_testing()
+
+add_executable(calc_tests tests/test_calc.cpp)
+target_link_libraries(calc_tests PRIVATE calc_lib)
+target_compile_options(calc_tests PRIVATE -Wall -Wextra -Wpedantic)
+
+add_test(NAME calc_unit_tests COMMAND calc_tests)
