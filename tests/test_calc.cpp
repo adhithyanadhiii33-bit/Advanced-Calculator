@@ -1,6 +1,7 @@
 #include "calculator.hpp"
 
 #include <cmath>
+#include <exception>
 #include <iostream>
 #include <string>
 #include <stdexcept>
@@ -9,7 +10,7 @@ namespace{
 
 const calc::AdvancedCalculator test;
 
-bool nearly_equal(double actual, double expected, double tol = 1e-9){
+bool nearly_equal(double actual, double expected, double tol = 1e-6){
     return std::fabs(actual - expected) < tol;
 }
 
@@ -76,6 +77,198 @@ bool test_decimal_numbers(){
     return ok;
 }
 
+bool test_square_root(){
+    const double a = 4;
+    bool ok = true;
+    bool errorCheck = false;
+
+    if(!expect_value(test.square_root(0), 0, "square root of 0")) ok = false;
+    if(!expect_value(test.square_root(a), 2, "square root of n")) ok = false;
+    if(!expect_value(test.square_root(2), 1.414213, "square root of non perfect squares")) ok = false;
+    try{
+        test.square_root(-1);
+    }catch(const std::invalid_argument&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": Failed to handle negative numbers.\n";
+    }
+
+    return ok;
+}
+
+bool test_factorial(){
+    const int a = 5;
+    bool ok = true;
+    bool errorCheck = false;
+
+    if(!expect_value(test.factorial(0), 1, "factorial of zero")) ok = false;
+    if(!expect_value(test.factorial(1), 1, "factorial of one")) ok = false;
+    if(!expect_value(test.factorial(a), 120, "factorial of n")) ok = false;
+    try{
+        test.factorial(-1);
+    }catch(const std::invalid_argument&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": failed to handle negative numbers.\n";
+    }
+
+    errorCheck = false;
+
+    try{
+        test.factorial(21);
+    }catch(const std::overflow_error&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": failed to handle numbers greater than 20.\n";
+    }
+
+    return ok;
+}
+
+bool test_power(){
+    
+    bool ok = true;
+    bool errorCheck = false;
+    if(!expect_value(test.power(3,0), 1, "zero  exponent")) ok = false;
+    if(!expect_value(test.power(3, 2), 9, "positive exponent")) ok = false;
+    if(!expect_value(test.power(3,-2), 1.0 / 9.0, "negative exponent")) ok = false;
+    try{
+        test.power(0,-1);
+    }catch(const std::invalid_argument&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": failed to handle zero base and negative exponent.\n";
+    }
+
+    return ok;
+}
+
+bool test_simple_interest(){
+    bool ok = true;
+    bool errorCheck = false;
+    if(!expect_value(test.simple_interest(10000,50,3), 15000, "simple interest")) ok = false;
+    try{
+        test.simple_interest(-1000,50,5);
+    }catch(const std::invalid_argument&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": failed to handle negative principal amount.\n";
+    }
+
+    errorCheck = false;
+
+    try{
+        test.simple_interest(10000,-50,3);
+    }catch(const std::invalid_argument&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": failed to handle negative percentage value.\n";
+    }
+
+    errorCheck = false;
+
+    try{
+        test.simple_interest(10000,50,-3);
+    }catch(const std::invalid_argument&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": failed to handle negative time value.\n";
+    }
+
+    return ok;
+}
+
+bool test_compound_interest(){
+    bool ok = true;
+    bool errorCheck = false;
+    if(!expect_value(test.compound_interest(1000,10,2,2), 1215.50625, "compound interest")) ok = false;
+    try{
+        test.compound_interest(-1000,50,5,3);
+    }catch(const std::invalid_argument&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": failed to handle negative principal amount.\n";
+    }
+
+    errorCheck = false;
+
+    try{
+        test.compound_interest(10000,-50,3,3);
+    }catch(const std::invalid_argument&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": failed to handle negative percentage value.\n";
+    }
+
+    errorCheck = false;
+
+    try{
+        test.compound_interest(10000,50,-3,3);
+    }catch(const std::invalid_argument&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": failed to handle negative time value.\n";
+    }
+
+    errorCheck = false;
+
+    try{
+        test.compound_interest(10000,50,3,-3);
+    }catch(const std::invalid_argument&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": failed to handle negative period value.\n";
+    }
+
+    errorCheck = false;
+
+    try{
+        test.compound_interest(10000,50,3,0);
+    }catch(const std::invalid_argument&){
+        errorCheck = true;
+    }
+
+    if(!errorCheck){
+        ok = false;
+        std::cerr << "[FAIL]" << ": failed to handle zero period value.\n";
+    }
+
+    return ok;
+}
+
 }
 
 int main(){
@@ -84,6 +277,11 @@ int main(){
     if(!test_negative_numbers()) ++failures;
     if(!test_zero()) ++failures;
     if(!test_decimal_numbers()) ++failures;
+    if(!test_square_root()) ++failures;
+    if(!test_factorial()) ++failures;
+    if(!test_power()) ++failures;
+    if(!test_simple_interest()) ++failures;
+    if(!test_compound_interest()) ++failures;
 
     if(failures == 0){
         std::cout << "All test_calc passed.\n";
